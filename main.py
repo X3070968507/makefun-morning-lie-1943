@@ -10,9 +10,22 @@ ENTRY = (
 OUTPUT = Path("/output/entry.txt")
 
 
+def validate(text: str) -> str:
+    """Enforce the gate: UTF-8 text, 1-240 chars, one sentence, not blank."""
+    if not text.strip():
+        raise ValueError("entry must not be blank")
+    if not 1 <= len(text) <= 240:
+        raise ValueError(f"entry must be 1-240 characters, got {len(text)}")
+    # Exactly one sentence-ending mark, at the very end.
+    if text[-1] not in ".!?" or sum(text.count(c) for c in ".!?") != 1:
+        raise ValueError("entry must be a single sentence")
+    text.encode("utf-8")  # raises if not encodable
+    return text
+
+
 def main() -> None:
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(ENTRY, encoding="utf-8")
+    OUTPUT.write_text(validate(ENTRY), encoding="utf-8")
 
 
 if __name__ == "__main__":
