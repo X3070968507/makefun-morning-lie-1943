@@ -23,9 +23,19 @@ def validate(text: str) -> str:
     return text
 
 
+def write_entry(path: Path = OUTPUT) -> None:
+    """Write atomically via a temp sibling, then read back and re-validate."""
+    text = validate(ENTRY)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+    if validate(path.read_text(encoding="utf-8")) != text:
+        raise ValueError("written entry does not match validated text")
+
+
 def main() -> None:
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(validate(ENTRY), encoding="utf-8")
+    write_entry()
 
 
 if __name__ == "__main__":
